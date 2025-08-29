@@ -4,6 +4,8 @@ from tkinter.filedialog import askopenfilename
 from PIL import Image
 import cv2 as cv
 import numpy as np
+import time
+import os
 
 def select_file():
     root = Tk()
@@ -118,3 +120,32 @@ def help_menu(img, show_help=False):
         y = y0 + i * 25
         cv.putText(img, line, (10, y),
                    cv.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv.LINE_AA)
+
+def save_frame_with_timestamp(frame):
+    """
+    Ask user to select a directory and save frame with timestamp filename
+    """
+    root = Tk()
+    root.withdraw()
+    root.attributes('-topmost', True)
+    
+    # Ask user to select directory
+    directory = filedialog.askdirectory(
+        title="Select directory to save frame"
+    )
+    root.update()
+    root.destroy()
+    
+    if directory:
+        # Create filename with timestamp
+        timestamp = int(time.time())
+        filename = f"frame_{timestamp}.jpg"
+        file_path = os.path.join(directory, filename)
+        
+        # Save the frame
+        cv.imwrite(file_path, frame)
+        print(f"Saved frame to {file_path}")
+        return file_path
+    else:
+        print("Save cancelled")
+        return None
